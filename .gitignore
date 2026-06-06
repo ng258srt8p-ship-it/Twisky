@@ -1,0 +1,9 @@
+.build/
+.build
+*.xcworkspace
+*.xcuserdata
+Pods/
+DerivedData/
+.DS_Store
+.vscode/
+.vibego-command-bridge-config.json

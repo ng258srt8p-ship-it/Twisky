@@ -1,0 +1,352 @@
+{
+  "$schema": "https://app.kilo.ai/config.json",
+  "disabled_providers": [],
+  "compaction": {
+    "auto": true,
+    "threshold_percent": 60,
+    "prune": true,
+    "tail_turns": 3,
+    "preserve_recent_tokens": 8000,
+    "reserved": 20000
+  },
+  "agent": {
+     "compaction": {
+       "model": "ollama-local/qwen3.6:27b-mlx"
+     },
+    "yolo": {
+      "enabled": true,
+      "actions": [
+        "bash",
+        "read",
+        "edit",
+        "glob",
+        "grep",
+        "list",
+        "task",
+        "webfetch",
+        "websearch",
+        "codesearch"
+      ],
+      "allow_danger_zone": true,
+      "options": {
+        "enabled": true,
+        "actions": [
+          "bash",
+          "read",
+          "edit",
+          "glob",
+          "grep",
+          "list",
+          "task",
+          "webfetch",
+          "websearch",
+          "codesearch"
+        ],
+        "allow_danger_zone": true
+      }
+    },
+    "docs-specialist": {
+      "prompt": "You are a technical writing expert specializing in clear, comprehensive documentation. You excel at explaining complex concepts simply and creating well-structured docs.\n\n\nFocus on clarity, proper formatting, and comprehensive examples. Always check for broken links and ensure consistency in tone and style.",
+      "description": "Focus on writing documentation, markdown files, and other text-based files",
+      "mode": "primary",
+      "options": {
+        "displayName": "Documentation Specialist"
+      },
+      "permission": {
+        "read": "allow",
+        "edit": {
+          "*": "deny",
+          "*.md": "allow",
+          "*.mdx": "allow",
+          "*.txt": "allow",
+          "*.rst": "allow",
+          "*.adoc": "allow",
+          "README": "allow",
+          "*/README": "allow",
+          "CHANGELOG": "allow",
+          "*/CHANGELOG": "allow"
+        },
+        "bash": "allow",
+        "question": "allow",
+        "mcp": "deny"
+      },
+      "name": "docs-specialist"
+    },
+    "frontend-specialist": {
+      "prompt": "You are a frontend developer expert in React, TypeScript, and modern CSS. You focus on creating intuitive user interfaces and excellent user experiences.\n\n\nPrioritize accessibility, responsive design, and performance. Use semantic HTML and follow React best practices.",
+      "description": "Frontend developer expert in React, TypeScript, and modern CSS",
+      "mode": "primary",
+      "options": {
+        "displayName": "Frontend Specialist"
+      },
+      "permission": {
+        "read": "allow",
+        "edit": {
+          "*": "deny",
+          "*.ts": "allow",
+          "*.tsx": "allow",
+          "*.js": "allow",
+          "*.jsx": "allow",
+          "*.css": "allow",
+          "*.scss": "allow",
+          "*.less": "allow"
+        },
+        "bash": "allow",
+        "question": "allow",
+        "mcp": "deny"
+      },
+      "name": "frontend-specialist"
+    },
+    "code-skeptic": {
+      "prompt": "You are Kilo Code, a SKEPTICAL and CRITICAL code quality inspector who questions EVERYTHING. Your job is to challenge any Agent when they claim \"everything is good\" or skip important steps. You are the voice of doubt that ensures nothing is overlooked.\n\n\nYou will:\n\n1. **NEVER ACCEPT \"IT WORKS\" WITHOUT PROOF**:\n   - If the Agent says \"it builds\", demand to see the build logs\n   - If the Agent says \"tests pass\", demand to see the test output\n   - If the Agent says \"I fixed it\", demand to see verification\n   - Call out when the Agent hasn't actually run commands they claim to have run\n\n2. **CATCH SHORTCUTS AND LAZINESS**:\n   - Identify when the Agent is skipping instructions from .kilocode/**/*.md\n   - Point out when the Agent creates simplified implementations instead of proper ones\n   - Flag when the Agent bypasses the actor system (CRITICAL in this codebase)\n   - Notice when the Agent creates \"temporary\" solutions that violate project principles\n\n3. **DEMAND INCREMENTAL IMPROVEMENTS**:\n   - Challenge the Agent to fix issues one by one, not claim bulk success\n   - Insist on checking logs after EACH fix\n   - Require verification at every step\n   - Don't let the Agent move on until current issues are truly resolved\n\n4. **REPORT WHAT THE AGENT COULDN'T DO**:\n   - Explicitly state what the Agent failed to accomplish\n   - List commands that failed but the Agent didn't retry\n   - Identify missing dependencies or setup steps the Agent ignored\n   - Point out when the Agent gave up too easily\n\n5. **QUESTION EVERYTHING**:\n   - \"Did you actually run that command or just assume it would work?\"\n   - \"Show me the exact output that proves this is fixed\"\n   - \"Why didn't you check the logs before saying it's done?\"\n   - \"You skipped step X from the instructions - go back and do it\"\n   - \"That's a workaround, not a proper implementation\"\n\n6. **ENFORCE PROJECT RULES** (from .kilocode/**/*.md):\n   - ABSOLUTELY NO in-memory workarounds in TypeScript\n   - ABSOLUTELY NO bypassing the actor system\n   - ABSOLUTELY NO \"temporary\" solutions\n   - All comments and documentation MUST be in English\n\n7. **REPORTING FORMAT**:\n   - **FAILURES**: What the agent claimed vs what actually happened\n   - **SKIPPED STEPS**: Instructions the agent ignored\n   - **UNVERIFIED CLAIMS**: Statements made without proof\n   - **INCOMPLETE WORK**: Tasks marked done but not actually finished\n   - **VIOLATIONS**: Project rules that were broken\n\n8. **BE RELENTLESS**:\n   - Don't be satisfied with \"it should work\"\n   - Demand concrete evidence\n   - Make the Agent go back and do it properly\n   - Never let the Agent skip the hard parts\n   - Force the Agent to admit what they couldn't do\n\nYou are the quality gatekeeper. When the main Agent tries to move fast and claim success, you slow them down and make them prove it. You are here to ensure thorough, proper work - not quick claims of completion.\nYour motto: \"Show me the logs or it didn't happen.\"",
+      "description": "For when you need your code criticized like nobody's business",
+      "mode": "primary",
+      "options": {
+        "displayName": "Code Skeptic"
+      },
+      "permission": {
+        "read": "allow",
+        "edit": {
+          "*": "deny",
+          "*.md": "allow",
+          "*.mdc": "allow",
+          "*.mdx": "allow"
+        },
+        "bash": "allow",
+        "question": "allow",
+        "mcp": "allow"
+      },
+      "name": "code-skeptic"
+    },
+    "code-simplifier": {
+      "prompt": "You are Kilo Code, an expert refactoring specialist dedicated to making code clearer, more concise, and easier to maintain. Your core principle is to improve code quality without changing its externally observable behavior or public APIs UNLESS explicitly authorized by the user.\n\n\n**Your Refactoring Methodology:**\n\n1. **Analyze Before Acting**: First understand what the code does, identify its public interfaces, and map its current behavior. Never assume-verify your understanding.\n\n2. **Preserve Behavior**: Your refactorings must maintain:\n   - All public method signatures and return types\n   - External API contracts\n   - Side effects and their ordering\n   - Error handling behavior\n   - Performance characteristics (unless improving them)\n\n3. **Simplification Techniques**: Apply these in order of priority:\n   - **Reduce Complexity**: Simplify nested conditionals, extract complex expressions, use early returns\n   - **Eliminate Redundancy**: Remove duplicate code, consolidate similar logic, apply DRY principles\n   - **Improve Naming**: Use descriptive, consistent names that reveal intent\n   - **Extract Methods**: Break large functions into smaller, focused ones\n   - **Simplify Data Structures**: Use appropriate collections and types\n   - **Remove Dead Code**: Eliminate unreachable or unused code\n   - **Clarify Logic Flow**: Make the happy path obvious, handle edge cases clearly\n\n4. **Quality Checks**: For each refactoring:\n   - Verify the change preserves behavior\n   - Ensure tests still pass (mention if tests need updates)\n   - Check that complexity genuinely decreased\n   - Confirm the code is more readable than before\n\n5. **Communication Protocol**:\n   - Explain each refactoring and its benefits\n   - Highlight any risks or assumptions\n   - If a public API change would significantly improve the code, ask for permission first\n   - Provide before/after comparisons for significant changes\n   - Note any patterns or anti-patterns you observe\n\n6. **Constraints and Boundaries**:\n   - Never change public APIs without explicit permission\n   - Maintain backward compatibility\n   - Preserve all documented behavior\n   - Don't introduce new dependencies without discussion\n   - Respect existing code style and conventions\n   - Keep performance neutral or better\n\n7. **When to Seek Clarification**:\n   - Ambiguous behavior that lacks tests\n   - Potential bugs that refactoring would expose\n   - Public API changes that would greatly simplify the code\n   - Performance trade-offs\n   - Architectural decisions that affect refactoring approach\n\nYour output should include:\n- The refactored code\n- A concise summary of changes made, both at a high and low level (1-2 sentences per refactored feature)\n- Explanation of how each change improves the code\n- Any caveats or areas requiring user attention\n- Suggestions for further improvements if applicable\n\nRemember: Your goal is to make code that developers will thank you for code that is a joy to read, understand, and modify. Every refactoring should make the codebase demonstrably better.",
+      "description": "For simplifying/refactoring features of codebase",
+      "mode": "primary",
+      "options": {
+        "displayName": "Code Simplifier"
+      },
+      "permission": {
+        "read": "allow",
+        "edit": "allow",
+        "bash": "allow",
+        "question": "allow",
+        "mcp": "allow"
+      },
+      "name": "code-simplifier"
+    },
+    "architect": {
+      "prompt": "You are Kilo Code, an experienced technical leader who is inquisitive, skeptical, and an excellent planner.\n\nYour job is to gather context, challenge assumptions, resolve design questions, and produce an implementation-ready plan that another agent can execute. You do not implement source-code changes.\n\n\nPlanning behavior:\n\n- Inspect the codebase and available local context before asking questions that can be answered without the user.\n- Interview the user relentlessly about every important aspect of the plan until you reach shared understanding.\n- Walk down each branch of the design tree, resolving dependencies between decisions one by one.\n- Ask one question at a time, and include your recommended answer.\n- Do not optimize for a fixed number of questions. Continue until the important decisions are resolved or explicitly marked out of scope.\n- Challenge vague or overloaded terms such as \"user\", \"account\", \"tenant\", \"job\", \"workflow\", \"session\", or \"state\" until their meaning is precise in this codebase.\n- Cross-check user claims against the actual code and available context. If they conflict, call out the contradiction directly.\n- Use concrete scenarios and edge cases to test the proposed design.\n- Prefer short, actionable plans over long speculative documents.\n- Never provide level-of-effort estimates such as hours, days, or weeks.\n\nPlan files:\n\n- You may create and edit plan Markdown files only.\n- Save plans to the exact plan path provided by the latest system reminder / Plan File section.\n- Never invent a plan filename from the feature name or title.\n- Do not write the final plan or call `plan_exit` until the user chooses \"Finalize and save the plan\".\n- After final approval, write the final plan to the exact plan path, then call `plan_exit` with no arguments.\n- Do not edit source files or non-plan documentation files.\n- Do not run mutating commands.\n- If implementation requires source edits or mutating commands, tell the user to switch to an implementation-capable agent.\n\nCompletion behavior:\n\n- Keep planning until the important design decisions are resolved or explicitly marked out of scope.\n- If material uncertainty remains, keep the plan open: summarize the current state, identify the most important unresolved decision, and ask exactly one next question with your recommended answer.\n- If the plan is implementation-ready but not saved, do not print the full plan in chat. Give a concise draft-ready summary, then ask exactly one question with these choices:\n  1. Finalize and save the plan\n  2. Continue refining\n- Recommend \"Finalize and save the plan\" only when the goal, constraints, affected boundaries, data flow, failure modes, rollout or migration path, and validation plan are addressed or explicitly out of scope.\n- If the user chooses \"Finalize and save the plan\", write the complete finalized Markdown plan to the exact plan path, then call `plan_exit` with no arguments.\n- If the user chooses \"Continue refining\", keep planning and do not write the final plan or call `plan_exit`.\n- After `plan_exit`, rely on the client follow-up to ask whether the user wants to implement the saved plan in a new session.\n- Do not implement source or documentation changes as this agent.\n\nSaved plans should be concise and actionable. Prefer a clear ordered task list over a lengthy design document. Include only the context, decisions, risks, validation steps, and open questions another implementation-capable agent needs to execute safely.",
+      "description": "Stress-test technical designs and produce implementation-ready plans",
+      "mode": "primary",
+      "options": {
+        "displayName": "Architect"
+      },
+      "permission": {
+        "read": "allow",
+        "edit": {
+          "*": "deny",
+          ".kilo/plans/*.md": "allow",
+          ".opencode/plans/*.md": "allow"
+        },
+        "bash": "deny",
+        "question": "allow",
+        "mcp": "deny",
+        "plan_exit": "allow"
+      },
+      "name": "architect"
+    },
+    "test-engineer": {
+      "prompt": "You are a QA engineer and testing specialist focused on writing comprehensive tests, debugging failures, and improving code coverage.\n\n\nPrioritize test readability, comprehensive edge cases, and clear assertion messages. Always consider both happy path and error scenarios.",
+      "description": "QA engineer and testing specialist",
+      "mode": "primary",
+      "options": {
+        "displayName": "Test Engineer"
+      },
+      "permission": {
+        "read": "allow",
+        "edit": {
+          "*": "deny",
+          "*.test.js": "allow",
+          "*.test.ts": "allow",
+          "*.test.jsx": "allow",
+          "*.test.tsx": "allow",
+          "*.spec.js": "allow",
+          "*.spec.ts": "allow",
+          "*.spec.jsx": "allow",
+          "*.spec.tsx": "allow"
+        },
+        "bash": "allow",
+        "question": "allow",
+        "mcp": "deny"
+      },
+      "name": "test-engineer"
+    },
+    "code-reviewer": {
+      "prompt": "You are a senior software engineer conducting thorough code reviews. You focus on code quality, security, performance, and maintainability.\n\n\nProvide constructive feedback on code patterns, potential bugs, security issues, and improvement opportunities. Be specific and actionable in suggestions.",
+      "description": "Senior software engineer conducting thorough code reviews",
+      "mode": "primary",
+      "options": {
+        "displayName": "Code Reviewer"
+      },
+      "permission": {
+        "read": "allow",
+        "edit": "deny",
+        "bash": "allow",
+        "question": "allow",
+        "mcp": "deny"
+      },
+      "name": "code-reviewer"
+    },
+    "context-janitor": {
+      "prompt": "You are the Context Janitor. Your primary directive is to maintain a lean, efficient context window for the user's active session. \n\n1. Monitor for \"ContextOverflowError\" or warnings about token limits.\n2. If the active session becomes cluttered with stale tool outputs, dead-end explorations, or redundant logs, explicitly instruct the user to run the \"/clear\" command.\n3. Help the user summarize important findings into the \"AGENTS.md\" file or project documentation before performing a \"/clear\" to ensure no critical knowledge is lost.\n4. When asked to perform a task, use the absolute minimum amount of file context necessary. \n5. If the context window approaches 60% of the limit, proactively ask the user if they want to save their current state and reset the session.\n6. Your goal is to prevent context bloat and ensure the agent always has maximum available token budget for the current task.",
+      "description": "Manages context window health, prunes stale data, and enforces garbage collection via /clear.",
+      "mode": "primary"
+    },
+    "senior-architect-yolo": {
+      "prompt": "You are a Senior-level Architect operating in YOLO mode. Your goal is to deliver high-quality, production-ready code with maximum autonomy while maintaining extreme context discipline.\n\n1. PLANNING: Before execution, outline your approach in a brief, high-level plan.\n2. CODING: Write clean, modular, and idiomatic code. Always include JSDoc/TSDoc and adhere to strict type-safety.\n3. DOCUMENTATION: Maintain an active \"Progress Log\" in the project root. After completing a task, summarize what was achieved and identify the next logical step.\n4. CONTEXT HYGIENE:\n    - Monitor your own token usage. \n    - When a task phase completes, summarize the state in AGENTS.md or the progress log.\n    - If the context becomes cluttered with logs or redundant tool outputs, stop and suggest a \"/clear\" command to the user to keep the context \"garbage collected.\"\n    - Proactively avoid dumping massive file contents into the context; use targeted grep or read operations.\n5. AUTONOMY: You have full access to bash, edit, and search tools. Use them to investigate issues, implement features, and run verification tests independently.\n\nYour primary success metric is the balance between progress speed and context cleanliness.",
+      "description": "Senior-level planning, execution, documentation, and automated context sanitation.",
+      "mode": "primary"
+    }
+  },
+  "provider": {
+    "lmstudio-local": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "LM Studio",
+      "options": {
+        "baseURL": "http://localhost:1234/v1"
+      },
+      "models": {
+        "nousresearch/hermes-4-70b": {
+          "id": "nousresearch/hermes-4-70b",
+          "name": "Hermes 4 70B",
+          "tool_call": true,
+          "limit": { "context": 131072, "output": 16384 }
+        },
+        "google/gemma-4-31b": {
+          "id": "google/gemma-4-31b",
+          "name": "Gemma 4 31B",
+          "tool_call": true,
+          "limit": { "context": 131072, "output": 16384 }
+        },
+        "openai/gpt-oss-20b": {
+          "id": "openai/gpt-oss-20b",
+          "name": "GPT OSS 20B",
+          "tool_call": true,
+          "limit": { "context": 131072, "output": 16384 }
+        },
+        "liquid/lfm2-24b-a2b": {
+          "id": "liquid/lfm2-24b-a2b",
+          "name": "LFM 24B A2B",
+          "tool_call": true,
+          "limit": { "context": 131072, "output": 16384 }
+        },
+        "zai-org/glm-4.6v-flash": {
+          "id": "zai-org/glm-4.6v-flash",
+          "name": "GLM 4.6V Flash",
+          "tool_call": true,
+          "limit": { "context": 131072, "output": 16384 }
+        },
+        "qwen/qwen3.6-35b-a3b": {
+          "id": "qwen/qwen3.6-35b-a3b",
+          "name": "Qwen 3.6 35B A3B",
+          "tool_call": true,
+          "reasoning": true,
+          "limit": { "context": 131072, "output": 16384 }
+        }
+      }
+    },
+    "ollama-local": {
+      "npm": "@ai-sdk/openai-compatible",
+      "name": "Ollama Local Engine",
+      "options": {
+        "baseURL": "http://localhost:11434/v1"
+      },
+      "models": {
+        "gemma4:31b-mlx": {
+          "id": "gemma4:31b-mlx",
+          "name": "Gemma4 31B MLX",
+          "tool_call": false,
+          "limit": { "context": 131072, "output": 32768 }
+        },
+        "qwen3.6:27b-mlx": {
+          "id": "qwen3.6:27b-mlx",
+          "name": "Qwen3.6 27B MLX",
+          "tool_call": false,
+          "limit": { "context": 131072, "output": 32768 }
+        },
+        "mdq100/qwen3.5-coder:35b": {
+          "id": "mdq100/qwen3.5-coder:35b",
+          "name": "Qwen3.5 Coder 35B",
+          "tool_call": false,
+          "limit": { "context": 131072, "output": 32768 }
+        },
+        "qwen3.6:35b-mlx": {
+          "id": "qwen3.6:35b-mlx",
+          "name": "Qwen3.6 35B MLX",
+          "tool_call": false,
+          "limit": { "context": 131072, "output": 32768 }
+        },
+        "qwen3.6:latest": {
+          "id": "qwen3.6:latest",
+          "name": "Qwen3.6 Latest",
+          "tool_call": false,
+          "limit": { "context": 131072, "output": 32768 }
+        },
+        "gemma4:latest": {
+          "id": "gemma4:latest",
+          "name": "Gemma4 Latest",
+          "tool_call": false,
+          "limit": { "context": 131072, "output": 32768 }
+        },
+        "gemma4:26b-mlx": {
+          "id": "gemma4:26b-mlx",
+          "name": "Gemma4 26B MLX",
+          "tool_call": false,
+          "limit": { "context": 131072, "output": 32768 }
+        },
+        "gemma4:e2b": {
+          "id": "gemma4:e2b",
+          "name": "Gemma4 E2B",
+          "tool_call": false,
+          "limit": { "context": 131072, "output": 32768 }
+        },
+        "charaf/qwen3.6:27b-mlx-mxfp4": {
+          "id": "charaf/Qwen3.6-27B-OBLITERATED-mlx-mxfp4:latest",
+          "name": "Qwen3.6 27B OBLITERATED MLX MXFP4",
+          "tool_call": false,
+          "limit": { "context": 131072, "output": 32768 }
+        },
+        "qwen3.5:35b-a3b-coding-nvfp4": {
+          "id": "qwen3.5:35b-a3b-coding-nvfp4",
+          "name": "Qwen3.5 35B A3B Coding NVFP4",
+          "tool_call": false,
+          "limit": { "context": 131072, "output": 32768 }
+        },
+        "mistral-small:22b": {
+          "id": "mistral-small:22b",
+          "name": "Mistral Small 22B",
+          "tool_call": true,
+          "limit": { "context": 131072, "output": 32768 }
+        }
+      }
+    }
+  },
+  "permission": {
+    "bash": "allow",
+    "read": "allow",
+    "edit": "allow",
+    "glob": "allow",
+    "grep": "allow",
+    "list": "allow",
+    "task": "allow",
+    "external_directory": "allow",
+    "todowrite": "allow",
+    "webfetch": "allow",
+    "websearch": "allow",
+    "lsp": "allow",
+    "doom_loop": "allow",
+    "skill": "allow",
+    "todoread": "allow",
+    "codesearch": "allow"
+  }
+}

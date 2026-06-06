@@ -1,0 +1,74 @@
+name: Build
+
+on:
+  push:
+    branches: [main, develop]
+  pull_request:
+    branches: [main]
+  release:
+    types: [published]
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build & Test
+    runs-on: macos-15
+    strategy:
+      matrix:
+        config: [debug, release]
+    env:
+      DEVELOPER_DIR: /Applications/Xcode.app/Contents/Developer
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode.app/Contents/Developer
+
+      - name: Swift version
+        run: swift --version
+
+      - name: Build (${{ matrix.config }})
+        run: swift build -c ${{ matrix.config }}
+
+      - name: Build TwiskyCmd (${{ matrix.config }})
+        run: swift build -c ${{ matrix.config }} --product TwiskyCmd
+
+      - name: Assemble .app bundle
+        if: matrix.config == 'release'
+        run: make app
+
+      - name: Upload .app artifact
+        if: matrix.config == 'release'
+        uses: actions/upload-artifact@v4
+        with:
+          name: Twisky-${{ github.sha }}
+          path: .build/Twisky.app
+          compression-level: 0
+
+  release:
+    name: Package Release
+    if: github.event_name == 'release'
+    needs: [build]
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build Release
+        run: make release
+
+      - name: Upload DMG
+        uses: actions/upload-artifact@v4
+        with:
+          name: Twisky-${{ github.event.release.tag_name }}.dmg
+          path: .build/Twisky.dmg
+
+      - name: Upload to Release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            .build/Twisky.dmg
+            .build/Twisky.zip
